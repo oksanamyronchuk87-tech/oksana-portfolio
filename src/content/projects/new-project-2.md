@@ -28,6 +28,6 @@ gallery:
     title: Original Product Photography
 videos: []
 order: 1
-featured: true
+featured: false
 published: true
 ---

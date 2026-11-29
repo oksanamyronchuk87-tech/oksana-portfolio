@@ -8,7 +8,7 @@ coverImage: /uploads/IMG_2215.jpeg
 coverOrientation: portrait
 gallery: []
 videos: []
-order: 5
+order: 1
 featured: true
 published: true
 video:
