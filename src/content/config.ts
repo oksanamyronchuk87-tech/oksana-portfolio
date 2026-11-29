@@ -70,6 +70,35 @@ const projects = defineCollection({
     // Legacy format: keep for existing projects
     video: videoSchema.optional(),
 
+    // Second of the video where the silent card / hover preview starts.
+    previewStart: z
+      .union([z.number(), z.string()])
+      .nullable()
+      .optional()
+      .transform((v) => {
+        const n = typeof v === 'string' ? parseFloat(v) : v;
+        return n != null && Number.isFinite(n) && n >= 0 ? n : undefined;
+      }),
+
+    // "How it's made" block on the project page. Gallery images whose
+    // caption mentions "reference" or "original" are added automatically.
+    process: z
+      .array(
+        z.object({
+          image: z.string().optional().nullable(),
+          title: z.string().optional().nullable(),
+          note: z.string().optional().nullable(),
+        })
+      )
+      .nullable()
+      .optional()
+      .transform((v) => (v ?? []).filter((s) => s && s.image)),
+    tools: z
+      .array(z.string().nullable())
+      .nullable()
+      .optional()
+      .transform((v) => (v ?? []).filter((t): t is string => !!t && !!t.trim())),
+
     // Editorial / ordering controls
     order: z.number().default(99),
     featured: z.boolean().default(false),
@@ -86,6 +115,20 @@ const homepage = defineCollection({
       enabled: z.boolean().default(false),
       video: z.string().optional(),
       poster: z.string().optional(),
+      // Montage: short clips from several projects, played one after another.
+      // When empty, the single `video` above plays on a loop instead.
+      clips: z
+        .array(
+          z.object({
+            project: z.string(),
+            start: z.union([z.number(), z.string()]).nullable().optional(),
+            duration: z.union([z.number(), z.string()]).nullable().optional(),
+            focus: z.union([z.number(), z.string()]).nullable().optional(),
+          })
+        )
+        .nullable()
+        .optional()
+        .transform((v) => v ?? []),
     }),
     selectedWorkHeading: z.string(),
     selectedWorkNote: z.string(),
@@ -94,6 +137,21 @@ const homepage = defineCollection({
     servicesEyebrow: z.string(),
     servicesIntro: z.string(),
     services: z.array(z.string()),
+    // "How I work" section
+    processEyebrow: z.string().optional().default('How I Work'),
+    processHeading: z.string().optional().default('From brief\nto final cut'),
+    processSteps: z
+      .array(
+        z.object({
+          title: z.string(),
+          text: z.string().optional().nullable(),
+          duration: z.string().optional().nullable(),
+        })
+      )
+      .nullable()
+      .optional()
+      .transform((v) => v ?? []),
+    processNote: z.string().optional().nullable(),
     ctaHeading: z.string(),
     ctaSubtitle: z.string(),
   }),

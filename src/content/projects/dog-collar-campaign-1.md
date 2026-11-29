@@ -1,5 +1,5 @@
 ---
-title: Dog Collar Campaign
+title: Dog Collar Campaign — Labrador
 description: A playful AI video campaign that puts the dog collar in the spotlight, turning a simple pet accessory into the hero of the frame.
 category: ai-video
 subcategory: commercial

@@ -1,5 +1,5 @@
 ---
-title: Project Title Lace Babydoll CGI Product Animation
+title: Lace Babydoll CGI Product Animation
 description: 'CGI product video for a lingerie brand. The black lace babydoll floats and rotates 360° in a calm luxury bathroom so the customer can see every detail: lace cups, the bow, the sheer heart print and the back. No model and no photoshoot needed. Ready for an online store, Instagram or ads.'
 category: cgi-video
 subcategory: ''

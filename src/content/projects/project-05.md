@@ -13,7 +13,7 @@ featured: true
 published: true
 video:
   externalUrl: ''
-  file: /uploads/ Reed Diffuser Ad .mp4
+  file: /uploads/reed-diffuser-ad.mp4
   poster: ''
   sourceType: upload
 ---

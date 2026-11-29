@@ -9,6 +9,9 @@ coverOrientation: portrait
 gallery: []
 beforeAfter: []
 videos: []
+previewStart:
+process: []
+tools: []
 order: 1
 featured: false
 published: true

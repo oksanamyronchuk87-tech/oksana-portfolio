@@ -87,6 +87,44 @@ Settings.
   field (Subcategory, Videos, Before / After Sliders…) is there from the
   start. Keep that file in sync when adding a new field.
 
+## Video & motion features
+
+All of these are edited in the CMS (`/admin`, or CloudCannon) — no code.
+
+- **Showreel on the homepage.** *Homepage → Hero Showreel → Showreel Clips.*
+  Each clip = a project + start second + length + "vertical focus" (which
+  part of a vertical video stays visible on wide screens: 0 top, 50 middle,
+  100 bottom). Clips play one after another with a "Now playing" link to the
+  project, progress bars and a sound button. Leave the list empty to loop
+  the single *Video* instead.
+- **Live video cards.** Any project with a video plays a short silent loop
+  in its card (Selected Work and category pages) — only while the card is
+  on screen. *Video Preview Start (seconds)* on a project sets where that
+  loop begins. Clicking a video card opens a full-screen player with sound
+  and an "Open project" link (Ctrl/Cmd-click still opens the project page).
+- **Category previews.** Hovering (or tapping on a phone) an "Explore by
+  Category" row shows up to four pieces from that category — videos first,
+  then Selected Work projects. Nothing to set up.
+- **How it's made** (project pages). Gallery images captioned with
+  "Original…" or "…Reference…" are shown as *Original reference → AI result*.
+  Extra in-between steps go in *How It's Made — Steps*; *Made With (tools)*
+  adds tool tags under the description.
+- **Next project** at the bottom of every project page — automatic.
+- **How I Work** section on the homepage: *Homepage → How I Work*. Timing
+  per step and a note under the steps (e.g. prices) are optional.
+- **Custom cursor** (mouse only): Play / View / Open labels over cards.
+
+How video links are handled: Cloudinary links get light versions on the fly
+(6-second silent loops for cards, trimmed clips for the showreel, still
+frames as posters), and every Cloudinary video is delivered as MP4/H.264 so
+it plays in every browser. Uploaded videos can get a light card loop by
+adding a file with the same name to `public/uploads/previews/`; otherwise
+the full file is used. Visitors with "reduce motion" or data saver turned on
+see still images instead of autoplaying video.
+
+Link previews (Telegram, Instagram, etc.) use *Site Settings → Social
+Sharing Image* (`/uploads/social/share.jpg`); project pages use their cover.
+
 ## Images & video before you upload real content
 
 Each placeholder project points at an image path that doesn't exist yet

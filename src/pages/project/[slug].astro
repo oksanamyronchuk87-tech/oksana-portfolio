@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { categoryLabel } from '../../lib/categories';
+import { CATEGORIES, categoryLabel } from '../../lib/categories';
+import { playableUrl, posterUrl, projectCardVideo, projectVideos, videoSource } from '../../lib/media';
 import BeforeAfter from '../../components/BeforeAfter.astro';
 
 export async function getStaticPaths() {
@@ -9,11 +10,11 @@ export async function getStaticPaths() {
 
   return projects.map((project) => ({
     params: { slug: project.slug },
-    props: { project },
+    props: { project, projects },
   }));
 }
 
-const { project } = Astro.props;
+const { project, projects } = Astro.props;
 
 const {
   title,
@@ -22,30 +23,61 @@ const {
   year,
   coverImage,
   gallery,
-  videos,
-  video,
   beforeAfter,
+  process,
+  tools,
 } = project.data;
 
 const comparisons = (beforeAfter ?? []).filter(
   (item) => item && item.before && item.after
 );
 
-const allVideos =
-  videos?.length
-    ? videos
-    : video
-      ? [video]
-      : [];
+// Videos, always as MP4 with a still frame shown before playback.
+const videoItems = projectVideos(project).map((item) => {
+  const src = videoSource(item)!;
+  return {
+    src: playableUrl(src),
+    poster: item.poster || posterUrl(src, 1, 1080) || undefined,
+  };
+});
+const hasAnyVideo = videoItems.length > 0;
 
-const hasAnyVideo = allVideos.some(
-  (item) =>
-    (item.sourceType === 'upload' && item.file) ||
-    (item.sourceType === 'external' && item.externalUrl)
-);
+// Gallery: images captioned as a reference / original photo move into the
+// "How it's made" block; the rest stay in the gallery.
+const galleryItems = (gallery ?? []).filter(Boolean).map((item) =>
+  typeof item === 'string' ? { image: item, title: undefined } : { image: item.image, title: item.title }
+).filter((item) => !!item.image);
+const isReference = (t?: string | null) => !!t && /(reference|original)/i.test(t);
+const references = galleryItems.filter((item) => isReference(item.title));
+const restGallery = galleryItems.filter((item) => !isReference(item.title));
+
+const steps = [
+  ...references.map((r) => ({ image: r.image, title: r.title || 'Reference', note: undefined as string | undefined | null })),
+  ...process.map((s) => ({ image: s.image!, title: s.title || 'Step', note: s.note })),
+];
+const resultVideo = projectCardVideo(project, 720);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Next project: the next one in the same category (same order as the
+// category page); if it's the only one there, the next one site-wide.
+const catIndex = (slug: string) => CATEGORIES.findIndex((c) => c.slug === slug);
+const inCategory = projects
+  .filter((p) => p.data.category === category)
+  .sort((a, b) => a.data.order - b.data.order);
+let next = inCategory.length > 1
+  ? inCategory[(inCategory.findIndex((p) => p.id === project.id) + 1) % inCategory.length]
+  : undefined;
+if (!next) {
+  const all = [...projects].sort(
+    (a, b) => catIndex(a.data.category) - catIndex(b.data.category) || a.data.order - b.data.order
+  );
+  const i = all.findIndex((p) => p.id === project.id);
+  next = all.length > 1 ? all[(i + 1) % all.length] : undefined;
+}
+const nextVideo = next ? projectCardVideo(next, 720) : null;
 ---
 
-<BaseLayout title={`${title} — Oksana`} description={description}>
+<BaseLayout title={`${title} — Oksana`} description={description} image={coverImage}>
   <main class="project-detail">
 
     <section class="project-detail-hero wrap">
@@ -60,9 +92,14 @@ const hasAnyVideo = allVideos.some(
 
         <h1 class="project-detail-title">{title}</h1>
 
-        <p class="project-detail-description">
-          {description}
-        </p>
+        <div class="project-detail-side">
+          {description && <p class="project-detail-description">{description}</p>}
+          {tools.length > 0 && (
+            <ul class="project-tools" aria-label="Made with">
+              {tools.map((tool) => <li>{tool}</li>)}
+            </ul>
+          )}
+        </div>
       </div>
 
       {!hasAnyVideo && comparisons.length === 0 && (
@@ -71,6 +108,21 @@ const hasAnyVideo = allVideos.some(
         </figure>
       )}
     </section>
+
+    {hasAnyVideo && (
+      <section class="project-video wrap">
+        {videoItems.map((item) => (
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            poster={item.poster}
+          >
+            <source src={item.src} type="video/mp4" />
+          </video>
+        ))}
+      </section>
+    )}
 
     {comparisons.length > 0 && (
       <section class="project-compare wrap" aria-label={`${title} before and after`}>
@@ -85,66 +137,87 @@ const hasAnyVideo = allVideos.some(
       </section>
     )}
 
-    {gallery?.length > 0 && (
+    {restGallery.length > 0 && (
       <section
         class="project-gallery wrap"
         aria-label={`${title} gallery`}
       >
-        {gallery.filter(Boolean).map((item, i) => {
-          const imageSrc =
-            typeof item === 'string' ? item : item.image;
+        {restGallery.map((item, i) => (
+          <figure
+            class={`project-gallery-item ${
+              i % 3 === 0 ? 'project-gallery-wide' : ''
+            }`}
+          >
+            <img
+              src={item.image}
+              alt={item.title || `${title} — image ${i + 1}`}
+              loading="lazy"
+            />
 
-          const imageTitle =
-            typeof item === 'string' ? undefined : item.title;
-
-          return (
-            <figure
-              class={`project-gallery-item ${
-                i % 3 === 0 ? 'project-gallery-wide' : ''
-              }`}
-            >
-              <img
-                src={imageSrc}
-                alt={imageTitle || `${title} — image ${i + 1}`}
-                loading="lazy"
-              />
-
-              {imageTitle && (
-                <figcaption>
-                  {imageTitle}
-                </figcaption>
-              )}
-            </figure>
-          );
-        })}
-      </section>
-    )}
-
-    {hasAnyVideo && (
-      <section class="project-video wrap">
-        {allVideos.map((item) => (
-          item.sourceType === 'upload' && item.file ? (
-            <video
-              controls
-              playsinline
-              preload="metadata"
-              poster={item.poster || undefined}
-            >
-              <source src={item.file} />
-            </video>
-          ) : item.sourceType === 'external' && item.externalUrl ? (
-            <video
-              controls
-              playsinline
-              preload="metadata"
-              poster={item.poster || undefined}
-            >
-              <source src={item.externalUrl} />
-            </video>
-          ) : null
+            {item.title && (
+              <figcaption>
+                {item.title}
+              </figcaption>
+            )}
+          </figure>
         ))}
       </section>
     )}
 
+    {steps.length > 0 && (
+      <section class="making wrap" aria-labelledby="making-title">
+        <div class="making-head">
+          <p class="eyebrow">Behind the work</p>
+          <h2 class="making-title" id="making-title">How it's made</h2>
+          <p class="making-intro">From the original material to the finished AI piece.</p>
+        </div>
+
+        <ol class="making-steps" style={`--cols:${Math.min(steps.length + 1, 4)}`}>
+          {steps.map((step, i) => (
+            <li class="making-step">
+              <figure class="media-frame is-contain">
+                <img src={step.image} alt={`${title} — ${step.title}`} loading="lazy" />
+              </figure>
+              <div class="making-meta">
+                <span class="making-num">{pad(i + 1)}</span>
+                <span class="making-label">{step.title}</span>
+              </div>
+              {step.note && <p class="making-note">{step.note}</p>}
+            </li>
+          ))}
+          <li class="making-step is-result">
+            <figure class="media-frame">
+              <img src={coverImage} alt={`${title} — final result`} loading="lazy" />
+              {resultVideo && (
+                <video data-autoplay data-src={resultVideo.preview} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+              )}
+            </figure>
+            <div class="making-meta">
+              <span class="making-num">{pad(steps.length + 1)}</span>
+              <span class="making-label">AI result</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+    )}
+
   </main>
+
+  {next && (
+    <a class="next-project" href={`/project/${next.slug}/`} data-cursor="Next">
+      <div class="wrap next-inner">
+        <div class="next-text">
+          <p class="eyebrow on-dark">Next project</p>
+          <p class="next-title">{next.data.title}</p>
+          <p class="next-cat">{categoryLabel(next.data.category)} <span aria-hidden="true">→</span></p>
+        </div>
+        <figure class="next-media media-frame">
+          <img src={next.data.coverImage} alt="" loading="lazy" />
+          {nextVideo && (
+            <video data-autoplay data-src={nextVideo.preview} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          )}
+        </figure>
+      </div>
+    </a>
+  )}
 </BaseLayout>

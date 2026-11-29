@@ -4,20 +4,20 @@ description: Short project description goes here — one or two sentences about 
 category: lifestyle-campaigns
 subcategory: ''
 year: '2026'
-coverImage: /uploads/IMG_2009.png
+coverImage: /uploads/IMG_2009.webp
 coverOrientation: portrait
 gallery:
-  - image: /uploads/IMG_2021.png
+  - image: /uploads/IMG_2021.webp
     title: ''
-  - image: /uploads/img-1820.png
+  - image: /uploads/img-1820.webp
     title: ''
-  - image: /uploads/IMG_2010.png
+  - image: /uploads/IMG_2010.webp
     title: ''
-  - image: /uploads/img-1818-1.png
+  - image: /uploads/img-1818-1.webp
     title: ''
-  - image: /uploads/IMG_2023.png
+  - image: /uploads/IMG_2023.webp
     title: ''
-  - image: /uploads/img-1817.png
+  - image: /uploads/img-1817.webp
     title: ''
   - image: /uploads/img-1734.webp
     title: Original Product Photography
