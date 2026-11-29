@@ -171,6 +171,45 @@ collections_config:
                     comment: Optional
         label: Videos
         cascade: true
+      previewStart:
+        type: number
+        label: Video Preview Start (seconds)
+        comment: Where the silent preview loop on cards starts. Leave empty to start at 0.
+        cascade: true
+      process:
+        type: array
+        label: How It's Made — Steps
+        comment: Optional steps between the reference and the result. Gallery images captioned "Original…" or "…Reference…" are added automatically.
+        options:
+          structures:
+            style: select
+            values:
+              - label: Step
+                value:
+                  image:
+                  title:
+                  note:
+                preview:
+                  image:
+                    - key: image
+                _inputs:
+                  image:
+                    type: image
+                    label: Image
+                  title:
+                    type: text
+                    label: Step Title
+                  note:
+                    type: textarea
+                    label: Note
+        cascade: true
+      tools:
+        type: array
+        label: Made With (tools)
+        cascade: true
+      tools[*]:
+        type: text
+        cascade: true
       order:
         type: number
         label: Display Order
@@ -262,6 +301,69 @@ collections_config:
         cascade: true
       services[*]:
         type: text
+        cascade: true
+      $.heroShowreel.clips:
+        type: array
+        label: Showreel Clips
+        comment: Short pieces of project videos played one after another. Project = the project's file name, e.g. stanley-—-through-the-ages. Leave empty to loop the single video.
+        options:
+          structures:
+            style: select
+            values:
+              - label: Clip
+                value:
+                  project:
+                  start: 0
+                  duration: 6
+                  focus: 50
+                _inputs:
+                  project:
+                    type: text
+                    label: Project (file name)
+                  start:
+                    type: number
+                    label: Start (seconds)
+                  duration:
+                    type: number
+                    label: Length (seconds)
+                  focus:
+                    type: number
+                    label: Vertical focus on wide screens (0 top – 100 bottom)
+        cascade: true
+      processEyebrow:
+        type: text
+        label: How I Work — Label
+        cascade: true
+      processHeading:
+        type: textarea
+        label: How I Work — Heading
+        cascade: true
+      processSteps:
+        type: array
+        label: How I Work — Steps
+        options:
+          structures:
+            style: select
+            values:
+              - label: Step
+                value:
+                  title:
+                  text:
+                  duration:
+                _inputs:
+                  title:
+                    type: text
+                    label: Step Title
+                  text:
+                    type: textarea
+                    label: Description
+                  duration:
+                    type: text
+                    label: Timing (optional)
+        cascade: true
+      processNote:
+        type: text
+        label: How I Work — Note under the steps (optional)
         cascade: true
       ctaHeading:
         type: textarea

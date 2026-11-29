@@ -4,6 +4,35 @@ heroShowreel:
   enabled: true
   video: https://res.cloudinary.com/itg6ttpn/video/upload/f_mp4/copy_DC70A9F6-2B7A-4E95-AD3F-6CA7B9B88CC1.mp4
   poster: ''
+  clips:
+    - project: stanley-—-through-the-ages
+      start: 0
+      duration: 9
+      focus: 50
+    - project: topface-—-wear-your-dark-side
+      start: 6.2
+      duration: 6
+      focus: 30
+    - project: too-cool-to-be-real
+      start: 2.6
+      duration: 6
+      focus: 45
+    - project: bal-d-afrique-ai-fragrance-ad-spec-concept
+      start: 0
+      duration: 5.5
+      focus: 22
+    - project: skll-denim-—-commercial-cgi-campaign
+      start: 0
+      duration: 5
+      focus: 45
+    - project: runa-bags-ai-fashion-ad-concept
+      start: 3.8
+      duration: 6
+      focus: 35
+    - project: kochut-—-jewelry-story-·-video
+      start: 0
+      duration: 6
+      focus: 55
 selectedWorkHeading: |-
   Selected
   Work
@@ -23,6 +52,24 @@ services:
   - UGC
   - AI Avatars
   - 3D / CGI Content
+processEyebrow: How I Work
+processHeading: |-
+  From brief
+  to final cut
+processSteps:
+  - title: Brief
+    text: You share the product, references and where the content will live. I ask the right questions up front, so nothing gets lost later.
+    duration: ''
+  - title: Concept
+    text: Moodboard, look and story. We agree on the direction and key frames before anything is produced.
+    duration: ''
+  - title: Production
+    text: AI photography and video, compositing, retouching and editing. One person, no large crew, no studio booking.
+    duration: ''
+  - title: Delivery
+    text: Final files in the formats you need, ready for your website, ads and social media.
+    duration: ''
+processNote: ''
 ctaHeading: |-
   Have a project
   in mind?

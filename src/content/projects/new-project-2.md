@@ -7,22 +7,22 @@ description: |-
 category: fashion
 subcategory: photo
 year: '2026'
-coverImage: /uploads/img-1082.png
+coverImage: /uploads/img-1082.webp
 coverOrientation: portrait
 gallery:
-  - image: /uploads/img-1174.png
+  - image: /uploads/img-1174.webp
     title: ''
-  - image: /uploads/img-1157.png
+  - image: /uploads/img-1157.webp
     title: ''
-  - image: /uploads/img-1088.png
+  - image: /uploads/img-1088.webp
     title: ''
-  - image: /uploads/img-1083.png
+  - image: /uploads/img-1083.webp
     title: ''
-  - image: /uploads/img-1085.png
+  - image: /uploads/img-1085.webp
     title: ''
-  - image: /uploads/img-1082.png
+  - image: /uploads/img-1082.webp
     title: ''
-  - image: /uploads/img-1081.png
+  - image: /uploads/img-1081.webp
     title: ''
   - image: /uploads/img-0964.jpeg
     title: Original Product Photography

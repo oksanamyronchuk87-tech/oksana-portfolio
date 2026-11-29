@@ -1,27 +1,73 @@
 ---
+import { getCollection } from 'astro:content';
+import { findProject, playableUrl, posterUrl, previewUrl, projectVideos, videoSource } from '../lib/media';
+
+interface Clip {
+  project: string;
+  start?: number | string | null;
+  duration?: number | string | null;
+  focus?: number | string | null;
+}
 interface Props {
   eyebrow: string;
   subtitle: string;
-  showreel: { enabled: boolean; video?: string; poster?: string };
+  showreel: { enabled: boolean; video?: string; poster?: string; clips?: Clip[] };
 }
 const { eyebrow, subtitle, showreel } = Astro.props;
-const useVideo = showreel?.enabled && showreel?.video;
+
+const num = (v: unknown, fallback: number) => {
+  const n = typeof v === 'string' ? parseFloat(v) : (v as number);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+// Resolve the montage clips into ready-to-play URLs (desktop + phone).
+const projects = await getCollection('projects', ({ data }) => data.published);
+const clips = showreel?.enabled
+  ? (showreel.clips ?? []).flatMap((c) => {
+      const project = findProject(projects, c.project);
+      const src = project ? videoSource(projectVideos(project)[0]) : undefined;
+      if (!project || !src) return [];
+      const start = Math.max(0, num(c.start, 0));
+      const duration = Math.min(20, Math.max(2, num(c.duration, 6)));
+      const focus = Math.min(100, Math.max(0, num(c.focus, 50)));
+      return [{
+        title: project.data.title,
+        href: `/project/${project.slug}/`,
+        desktop: previewUrl(src, { start, duration, width: 1080, audio: true }),
+        mobile: previewUrl(src, { start, duration, width: 720, audio: true }),
+        poster: posterUrl(src, start + 0.2, 1080),
+        focus,
+      }];
+    })
+  : [];
+
+const single = showreel?.enabled && showreel?.video && clips.length === 0 ? showreel.video : undefined;
+const firstPoster = showreel?.poster || clips[0]?.poster;
 ---
-<section class="hero">
+<section class={`hero ${clips.length ? 'has-reel' : ''}`} data-reel={clips.length ? JSON.stringify(clips) : undefined}>
   <div class="hero-eyebrow-top">{eyebrow}</div>
 
-  {useVideo ? (
+  {clips.length > 0 ? (
+    <div class="plate">
+      <div class="plate-scale hero-media" style="position:absolute; inset:0;">
+        <video class="hero-layer is-active" poster={firstPoster} style={`object-position:50% ${clips[0].focus}%`} muted playsinline preload="auto" aria-hidden="true"></video>
+        <video class="hero-layer" muted playsinline preload="auto" aria-hidden="true"></video>
+      </div>
+      <div class="hero-shade" aria-hidden="true"></div>
+    </div>
+  ) : single ? (
     <div class="plate">
       <video
         class="plate-scale"
         style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;"
-        src={showreel.video}
-        poster={showreel.poster}
+        src={playableUrl(single)}
+        poster={showreel.poster || undefined}
         autoplay
         muted
         loop
         playsinline
       />
+      <div class="hero-shade" aria-hidden="true"></div>
     </div>
   ) : (
     <div class="plate">
@@ -34,14 +80,206 @@ const useVideo = showreel?.enabled && showreel?.video;
     </div>
   )}
 
+  {clips.length > 0 && (
+    <div class="hero-now">
+      {clips.length > 1 && (
+        <div class="hero-bars">
+          {clips.map((c, i) => (
+            <button type="button" class="hero-bar" data-index={i} aria-label={`Play ${c.title}`}><i></i></button>
+          ))}
+        </div>
+      )}
+      <a class="hero-now-link" href={clips[0].href} data-cursor="Open">
+        <span class="hero-now-label">Now playing <span class="hero-now-count">01 / {String(clips.length).padStart(2, '0')}</span></span>
+        <span class="hero-now-title" aria-live="polite">{clips[0].title}</span>
+        <span class="hero-now-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  )}
+
   <div class="hero-content">
     <h1 class="hero-title">OKSANA<br>AI CREATIVE</h1>
     <div class="hero-sub">
       <p class="hero-tagline">{subtitle}</p>
-      <a href="#work" class="hero-cta">
-        <span class="ring">↓</span>
-        View Work
-      </a>
+      <div class="hero-actions">
+        {clips.length > 0 && (
+          <button type="button" class="hero-cta hero-sound" aria-pressed="false">
+            <span class="ring">
+              <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+              <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"></path><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"></path></svg>
+            </span>
+            <span class="hero-sound-label">Sound off</span>
+          </button>
+        )}
+        <a href="#work" class="hero-cta">
+          <span class="ring">↓</span>
+          View Work
+        </a>
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  import { motionAllowed } from '../scripts/autoplay';
+
+  type Clip = { title: string; href: string; desktop: string; mobile: string; poster?: string; focus: number };
+
+  const hero = document.querySelector<HTMLElement>('.hero[data-reel]');
+  if (hero) {
+    const clips: Clip[] = JSON.parse(hero.dataset.reel!);
+    const layers = [...hero.querySelectorAll<HTMLVideoElement>('.hero-layer')];
+    const bars = [...hero.querySelectorAll<HTMLElement>('.hero-bar')];
+    const link = hero.querySelector<HTMLAnchorElement>('.hero-now-link')!;
+    const titleEl = hero.querySelector<HTMLElement>('.hero-now-title')!;
+    const countEl = hero.querySelector<HTMLElement>('.hero-now-count')!;
+    const soundBtn = hero.querySelector<HTMLButtonElement>('.hero-sound');
+    const soundLabel = hero.querySelector<HTMLElement>('.hero-sound-label');
+    const portrait = window.matchMedia('(orientation: portrait)');
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    let index = 0;
+    let active = 0;
+    let muted = true;
+    let advancing = false;
+    let visible = true;
+
+    const srcFor = (c: Clip) => (portrait.matches ? c.mobile : c.desktop);
+
+    function prepare(layer: HTMLVideoElement, i: number) {
+      const c = clips[i];
+      const src = srcFor(c);
+      if (layer.dataset.src !== src) {
+        layer.dataset.src = src;
+        layer.dataset.index = String(i);
+        layer.src = src;
+        layer.load();
+      }
+      layer.style.objectPosition = `50% ${c.focus}%`;
+    }
+
+    function updateUi() {
+      const c = clips[index];
+      link.href = c.href;
+      titleEl.textContent = c.title;
+      countEl.textContent = `${pad(index + 1)} / ${pad(clips.length)}`;
+      bars.forEach((b, i) => {
+        b.classList.toggle('is-done', i < index);
+        b.classList.toggle('is-active', i === index);
+        if (i !== index) b.style.setProperty('--p', i < index ? '1' : '0');
+      });
+    }
+
+    function start(layer: HTMLVideoElement) {
+      layer.muted = muted;
+      const p = layer.play();
+      if (p) {
+        p.catch(() => {
+          // Browser refused sound without a fresh tap: carry on silently.
+          if (!layer.muted) {
+            muted = true;
+            layer.muted = true;
+            syncSound();
+            layer.play().catch(() => {});
+          }
+        });
+      }
+    }
+
+    function show(i: number) {
+      const cur = layers[active];
+      const next = layers[1 - active];
+      prepare(next, i);
+      try { next.currentTime = 0; } catch {}
+      start(next);
+      next.classList.add('is-active');
+      cur.classList.remove('is-active');
+      active = 1 - active;
+      index = i;
+      advancing = false;
+      updateUi();
+      window.setTimeout(() => {
+        cur.pause();
+        if (clips.length > 1) prepare(cur, (index + 1) % clips.length);
+      }, 950);
+    }
+
+    function advance() {
+      if (advancing || clips.length < 2) return;
+      advancing = true;
+      show((index + 1) % clips.length);
+    }
+
+    layers.forEach((layer) => {
+      layer.addEventListener('timeupdate', () => {
+        if (layer !== layers[active] || !layer.duration) return;
+        if (layer.duration - layer.currentTime < 0.55) advance();
+      });
+      layer.addEventListener('ended', () => {
+        if (layer !== layers[active]) return;
+        if (clips.length < 2) { layer.currentTime = 0; start(layer); } else advance();
+      });
+      layer.addEventListener('error', () => {
+        if (layer === layers[active]) window.setTimeout(advance, 400);
+      });
+    });
+
+    // progress bars
+    const tick = () => {
+      const v = layers[active];
+      const bar = bars[index];
+      if (bar && v.duration) bar.style.setProperty('--p', String(Math.min(1, v.currentTime / v.duration)));
+      requestAnimationFrame(tick);
+    };
+
+    bars.forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.index);
+      if (i !== index) show(i);
+    }));
+
+    function syncSound() {
+      if (!soundBtn) return;
+      soundBtn.setAttribute('aria-pressed', String(!muted));
+      soundBtn.classList.toggle('is-on', !muted);
+      if (soundLabel) soundLabel.textContent = muted ? 'Sound off' : 'Sound on';
+    }
+
+    soundBtn?.addEventListener('click', () => {
+      muted = !muted;
+      const v = layers[active];
+      v.muted = muted;
+      if (v.paused && v.getAttribute('src')) start(v);
+      syncSound();
+    });
+
+    // pause while the hero is scrolled out of view
+    new IntersectionObserver((entries) => {
+      visible = entries[0].isIntersecting;
+      const v = layers[active];
+      if (!v.getAttribute('src')) return;
+      if (visible) { if (v.paused) start(v); }
+      else v.pause();
+    }, { threshold: 0.05 }).observe(hero);
+
+    layers[0].dataset.index = '0';
+    updateUi();
+    if (motionAllowed) {
+      prepare(layers[0], 0);
+      start(layers[0]);
+      if (clips.length > 1) prepare(layers[1], 1);
+      requestAnimationFrame(tick);
+    } else {
+      // Reduced motion / data saver: still frame; sound button starts the reel.
+      hero.classList.add('is-still');
+      soundBtn?.addEventListener('click', () => {
+        if (!layers[0].getAttribute('src')) {
+          hero.classList.remove('is-still');
+          prepare(layers[0], 0);
+          start(layers[0]);
+          if (clips.length > 1) prepare(layers[1], 1);
+          requestAnimationFrame(tick);
+        }
+      }, { once: true });
+    }
+  }
+</script>

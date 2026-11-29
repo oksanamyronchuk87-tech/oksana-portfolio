@@ -1,0 +1,49 @@
+---
+// Custom cursor for mouse users: over anything with data-cursor="Label"
+// the pointer turns into a soft circle with that label (Play, View, Open…).
+// Touch screens and keyboard users are unaffected.
+---
+<div class="cursor" aria-hidden="true"><span class="cursor-dot"><span class="cursor-label"></span></span></div>
+
+<script>
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const cursor = document.querySelector<HTMLElement>('.cursor');
+
+  if (cursor && fine.matches) {
+    const label = cursor.querySelector<HTMLElement>('.cursor-label')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.add('has-cursor');
+
+    let x = -200, y = -200, cx = -200, cy = -200;
+    let running = false;
+
+    const loop = () => {
+      const k = reduce ? 1 : 0.2;
+      cx += (x - cx) * k;
+      cy += (y - cy) * k;
+      cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      if (Math.abs(x - cx) > 0.1 || Math.abs(y - cy) > 0.1) requestAnimationFrame(loop);
+      else running = false;
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX;
+      y = e.clientY;
+      const target = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor]');
+      if (target) {
+        if (label.textContent !== target.dataset.cursor) label.textContent = target.dataset.cursor ?? '';
+        cursor.classList.add('is-on');
+      } else {
+        cursor.classList.remove('is-on');
+      }
+      if (!running) {
+        running = true;
+        requestAnimationFrame(loop);
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', () => cursor.classList.remove('is-on'));
+    window.addEventListener('blur', () => cursor.classList.remove('is-on'));
+  }
+</script>

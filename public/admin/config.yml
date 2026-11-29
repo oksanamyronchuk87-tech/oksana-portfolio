@@ -54,6 +54,44 @@ collections:
                 widget: image
                 required: false
 
+              - label: Showreel Clips
+                name: clips
+                widget: list
+                required: false
+                hint: "Short pieces of your project videos, played one after another with a 'Now playing' caption. Leave empty to loop the single Video above."
+                summary: "{{fields.project}} · {{fields.start}}s"
+                fields:
+                  - label: Project
+                    name: project
+                    widget: relation
+                    collection: projects
+                    value_field: "{{slug}}"
+                    search_fields: [title]
+                    display_fields: [title]
+
+                  - label: Start (seconds)
+                    name: start
+                    widget: number
+                    value_type: float
+                    default: 0
+                    required: false
+
+                  - label: Length (seconds)
+                    name: duration
+                    widget: number
+                    value_type: float
+                    default: 6
+                    required: false
+
+                  - label: Vertical focus on wide screens (0 = top, 50 = middle, 100 = bottom)
+                    name: focus
+                    widget: number
+                    value_type: int
+                    default: 50
+                    min: 0
+                    max: 100
+                    required: false
+
           - label: Selected Work Heading
             name: selectedWorkHeading
             widget: text
@@ -85,6 +123,41 @@ collections:
               label: Service
               name: service
               widget: string
+
+          - label: How I Work — Label
+            name: processEyebrow
+            widget: string
+            required: false
+
+          - label: How I Work — Heading
+            name: processHeading
+            widget: text
+            required: false
+
+          - label: How I Work — Steps
+            name: processSteps
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            fields:
+              - label: Step Title
+                name: title
+                widget: string
+
+              - label: Description
+                name: text
+                widget: text
+                required: false
+
+              - label: Timing (optional, e.g. "1–2 days")
+                name: duration
+                widget: string
+                required: false
+
+          - label: How I Work — Note under the steps (optional, e.g. prices)
+            name: processNote
+            widget: string
+            required: false
 
           - label: Final CTA Heading
             name: ctaHeading
@@ -287,6 +360,40 @@ collections:
             name: poster
             widget: image
             required: false
+
+      - label: Video Preview Start (seconds)
+        name: previewStart
+        widget: number
+        value_type: float
+        required: false
+        hint: "Where the silent preview loop on cards starts. Leave empty to start at 0."
+
+      - label: How It's Made — Steps
+        name: process
+        widget: list
+        required: false
+        hint: "Optional steps between the original reference and the final result (e.g. sketch, first generation). Gallery images captioned 'Original…' or '…Reference…' are added to this block automatically."
+        summary: "{{fields.title}}"
+        fields:
+          - label: Image
+            name: image
+            widget: image
+
+          - label: Step Title
+            name: title
+            widget: string
+            required: false
+
+          - label: Note
+            name: note
+            widget: text
+            required: false
+
+      - label: Made With (tools)
+        name: tools
+        widget: list
+        required: false
+        hint: "e.g. Midjourney, Kling, Photoshop"
 
       - label: Display Order
         name: order

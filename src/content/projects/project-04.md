@@ -4,7 +4,7 @@ description: A fully AI-generated UGC avatar built to feel spontaneous and unpro
 category: ugc-avatars
 subcategory: ''
 year: '2026'
-coverImage: /uploads/IMG_1392.png
+coverImage: /uploads/IMG_1392.webp
 coverOrientation: square
 gallery: []
 videos: []
@@ -13,7 +13,7 @@ featured: false
 published: true
 video:
   externalUrl: ''
-  file: /uploads/copy_F15ADA98-776E-412E-888E-A4DC64D4F96C.mov
+  file: /uploads/made-to-feel-real-ugc.mp4
   poster: ''
   sourceType: upload
 ---

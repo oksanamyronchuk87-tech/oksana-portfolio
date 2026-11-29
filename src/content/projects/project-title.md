@@ -12,7 +12,7 @@ gallery:
 videos:
   - sourceType: external
     file: ''
-    externalUrl: https://res.cloudinary.com/itg6ttpn/video/upload/f_mp4,vc_h265/v1789037739/higgsfield-4f7c4980-1615-49e2-8351-3d81b4360d67
+    externalUrl: https://res.cloudinary.com/itg6ttpn/video/upload/q_auto/v1789037739/higgsfield-4f7c4980-1615-49e2-8351-3d81b4360d67.mp4
     poster: ''
 order: 1
 featured: false

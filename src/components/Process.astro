@@ -1,0 +1,43 @@
+---
+interface Step {
+  title: string;
+  text?: string | null;
+  duration?: string | null;
+}
+interface Props {
+  eyebrow: string;
+  heading: string;
+  steps: Step[];
+  note?: string | null;
+}
+const { eyebrow, heading, steps, note } = Astro.props;
+---
+{steps.length > 0 && (
+  <section class="process" id="process">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow on-dark" style="margin-bottom:1.2rem;">{eyebrow}</p>
+          <h2 class="section-title" style="white-space:pre-line;">{heading}</h2>
+        </div>
+        <a href="#contact" class="hero-cta process-cta" data-cursor="Write">
+          <span class="ring">→</span>
+          Start a project
+        </a>
+      </div>
+
+      <ol class="process-steps" style={`--steps:${steps.length}`}>
+        {steps.map((step, i) => (
+          <li class={`process-step reveal ${i ? `reveal-delay-${Math.min(i, 3)}` : ''}`}>
+            <span class="process-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="process-title">{step.title}</h3>
+            {step.text && <p class="process-text">{step.text}</p>}
+            {step.duration && <p class="process-duration">{step.duration}</p>}
+          </li>
+        ))}
+      </ol>
+
+      {note && <p class="process-note reveal">{note}</p>}
+    </div>
+  </section>
+)}

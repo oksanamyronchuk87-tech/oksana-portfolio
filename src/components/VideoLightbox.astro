@@ -1,0 +1,59 @@
+---
+// Full-screen player for video cards. A click on a card with
+// data-lightbox opens the full video with sound instead of leaving the
+// page; Ctrl/Cmd-click or a middle click still opens the project page.
+---
+<dialog class="lightbox" aria-label="Video player">
+  <div class="lightbox-frame">
+    <video class="lightbox-video" controls playsinline preload="auto"></video>
+  </div>
+  <div class="lightbox-bar">
+    <span class="lightbox-title"></span>
+    <a class="lightbox-open" href="/">Open project <span aria-hidden="true">→</span></a>
+    <button type="button" class="lightbox-close" aria-label="Close video">
+      Close
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const video = dialog.querySelector<HTMLVideoElement>('.lightbox-video')!;
+    const title = dialog.querySelector<HTMLElement>('.lightbox-title')!;
+    const open = dialog.querySelector<HTMLAnchorElement>('.lightbox-open')!;
+    const close = dialog.querySelector<HTMLButtonElement>('.lightbox-close')!;
+
+    document.addEventListener('click', (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+      if (!card || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+
+      title.textContent = card.dataset.title ?? '';
+      open.href = card.href;
+      if (card.dataset.poster) video.poster = card.dataset.poster;
+      else video.removeAttribute('poster');
+      video.src = card.dataset.lightbox!;
+      video.muted = false;
+
+      dialog.showModal();
+      document.documentElement.classList.add('is-locked');
+      const p = video.play();
+      if (p) p.catch(() => {});
+    });
+
+    const shut = () => dialog.close();
+    close.addEventListener('click', shut);
+    // click on the dark backdrop (outside the video and the bar) closes
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).classList.contains('lightbox-frame')) shut();
+    });
+    dialog.addEventListener('close', () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      document.documentElement.classList.remove('is-locked');
+    });
+  }
+</script>

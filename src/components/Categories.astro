@@ -1,11 +1,34 @@
 ---
+import { getCollection } from 'astro:content';
 import { CATEGORIES } from '../lib/categories';
+import { projectCardVideo } from '../lib/media';
 
 interface Props {
   heading: string;
   note: string;
 }
 const { heading, note } = Astro.props;
+
+// Hover / tap preview for each category: a strip of up to four pieces from
+// that category — videos first, Selected Work projects ahead of the rest.
+const projects = await getCollection('projects', ({ data }) => data.published);
+const MAX_ITEMS = 4;
+
+const previews = Object.fromEntries(
+  CATEGORIES.map((cat) => {
+    const items = projects
+      .filter((p) => p.data.category === cat.slug && p.data.coverImage)
+      .map((p) => ({ p, video: projectCardVideo(p, 480) }))
+      .sort((a, b) =>
+        Number(!!b.video) - Number(!!a.video) ||
+        Number(b.p.data.featured) - Number(a.p.data.featured) ||
+        a.p.data.order - b.p.data.order
+      )
+      .slice(0, MAX_ITEMS)
+      .map(({ p, video }) => ({ cover: p.data.coverImage, video: video?.preview, title: p.data.title }));
+    return [cat.slug, items];
+  })
+);
 ---
 <section class="section-tight" id="categories">
   <div class="wrap">
@@ -17,9 +40,19 @@ const { heading, note } = Astro.props;
 
   <div class="cat-list">
     {CATEGORIES.map((cat) => (
-      <a class="cat-row reveal" href={`/work/${cat.slug}/`} data-cat={cat.slug}>
+      <a class="cat-row reveal" href={`/work/${cat.slug}/`} data-cat={cat.slug} data-cursor="Open">
         <div class={`plate ${cat.tone === 'ivory' ? 'tone-ivory' : ''}`}>
-          <div class="plate-scale" style="position:absolute; inset:0;"></div>
+          <div class="plate-scale cat-strip" style="position:absolute; inset:0;" aria-hidden="true">
+            {previews[cat.slug].map((item) => (
+              <div class="cat-cell">
+                <img data-src={item.cover} alt="" decoding="async" />
+                {item.video && (
+                  <video data-hover data-src={item.video} muted loop playsinline preload="none" tabindex="-1"></video>
+                )}
+              </div>
+            ))}
+          </div>
+          <div class="cat-scrim" aria-hidden="true"></div>
         </div>
         <div class="wrap cat-row-inner">
           <span class="cat-index">{cat.index}</span>
@@ -30,3 +63,68 @@ const { heading, note } = Astro.props;
     ))}
   </div>
 </section>
+
+<script>
+  import { motionAllowed, playVideo } from '../scripts/autoplay';
+
+  const rows = [...document.querySelectorAll<HTMLElement>('.cat-row')];
+  const canHover = window.matchMedia('(hover: hover)').matches;
+
+  function loadImages(row: HTMLElement) {
+    row.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => {
+      img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+      img.src = img.dataset.src!;
+      img.removeAttribute('data-src');
+    });
+  }
+
+  function videosOf(row: HTMLElement) {
+    // only cells that are actually shown at this screen size
+    return [...row.querySelectorAll<HTMLVideoElement>('video[data-hover]')].filter(
+      (v) => (v.parentElement as HTMLElement).offsetParent !== null
+    );
+  }
+
+  function activate(row: HTMLElement) {
+    loadImages(row);
+    if (!motionAllowed) return;
+    videosOf(row).forEach((v) => {
+      v.addEventListener('playing', () => v.parentElement?.classList.add('is-playing'), { once: true });
+      playVideo(v);
+    });
+  }
+
+  function deactivate(row: HTMLElement) {
+    row.querySelectorAll<HTMLVideoElement>('video[data-hover]').forEach((v) => v.pause());
+  }
+
+  rows.forEach((row) => {
+    row.addEventListener('pointerenter', () => activate(row));
+    row.addEventListener('focusin', () => activate(row));
+    row.addEventListener('pointerleave', () => { if (!row.classList.contains('is-open')) deactivate(row); });
+    row.addEventListener('focusout', () => deactivate(row));
+  });
+
+  // Touch: the first tap opens a row (handled in the layout script);
+  // react to that by playing its strip and stopping the others.
+  if (!canHover) {
+    const mo = new MutationObserver(() => {
+      rows.forEach((row) => (row.classList.contains('is-open') ? activate(row) : deactivate(row)));
+    });
+    rows.forEach((row) => mo.observe(row, { attributes: true, attributeFilter: ['class'] }));
+  }
+
+  // On desktop, fetch the still images ahead of time so the first hover is instant.
+  if (canHover) {
+    const list = document.querySelector('.cat-list');
+    if (list) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          rows.forEach(loadImages);
+          io.disconnect();
+        }
+      }, { rootMargin: '300px 0px' });
+      io.observe(list);
+    }
+  }
+</script>

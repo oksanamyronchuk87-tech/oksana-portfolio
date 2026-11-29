@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { categoryLabel } from '../lib/categories';
+import { projectCardVideo } from '../lib/media';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -8,6 +9,10 @@ interface Props {
   extraClass?: string;
   labelSub?: string;
   toneClass?: string;
+  // How a (vertical) video sits in the card: "cover" fills the card,
+  // "contain" shows the whole frame over a soft blurred backdrop —
+  // used for wide landscape slots.
+  fit?: 'cover' | 'contain';
 }
 
 const {
@@ -15,21 +20,51 @@ const {
   numberLabel,
   extraClass = '',
   labelSub = 'Project Image',
-  toneClass = ''
+  toneClass = '',
+  fit = 'cover',
 } = Astro.props;
 
 const { title, coverImage, category, subcategory } = project.data;
 const href = `/project/${project.slug}/`;
+const video = projectCardVideo(project);
 ---
 
-<a class={`work-item project-link ${extraClass}`} href={href} data-sub={subcategory}>
-  <div class={`plate ${toneClass}`}>
+<a
+  class={`work-item project-link ${extraClass}`}
+  href={href}
+  data-sub={subcategory}
+  data-cursor={video ? 'Play' : 'View'}
+  data-lightbox={video?.full}
+  data-poster={video?.poster}
+  data-title={title}
+>
+  <div class={`plate ${toneClass} ${video ? `has-video fit-${fit}` : ''}`}>
     <img
       class="cover-img"
       src={coverImage}
       alt={title}
       loading="lazy"
     />
+
+    {video && (
+      <video
+        class="card-video"
+        data-autoplay
+        data-src={video.preview}
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-hidden="true"
+        tabindex="-1"
+      ></video>
+    )}
+
+    {video && (
+      <span class="card-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg>
+      </span>
+    )}
 
     <div class="plate-label" style="display:none;">
       <div class="mark">Project Image</div>
