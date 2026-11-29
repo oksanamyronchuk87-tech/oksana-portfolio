@@ -910,3 +910,6 @@ html.is-locked, html.is-locked body{ overflow:hidden; }
 @media (max-width:360px){
   .project-detail-title{ font-size:14vw; }
 }
+
+/* Keep the hero labels readable over bright clips (white buildings, studios). */
+.hero-now, .hero-eyebrow-top{ text-shadow:0 1px 14px rgba(23,19,13,.45); }
