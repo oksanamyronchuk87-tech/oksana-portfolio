@@ -4,19 +4,19 @@ description: Original AI micro drama in the style of 90s Hollywood movies. Chris
 category: ai-video
 subcategory: ''
 year: '2026'
-coverImage: /uploads/IMG_4296.webp
+coverImage: /uploads/Next_Christmas_cover_EN_vertical.webp
 coverOrientation: portrait
 gallery: []
 beforeAfter: []
 videos:
   - sourceType: external
     file: ''
-    externalUrl: https://res.cloudinary.com/itg6ttpn/video/upload/f_mp4/Next_Christmas_UA_2.mp4
+    externalUrl: https://res.cloudinary.com/itg6ttpn/video/upload/Next_Christmas_final_2.mp4
     poster: ''
 previewStart: null
 process: []
 tools: []
-order: 1
+order: 3
 featured: true
 published: true
 ---
