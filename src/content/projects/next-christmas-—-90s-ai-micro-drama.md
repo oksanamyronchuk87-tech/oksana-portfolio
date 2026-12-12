@@ -6,6 +6,7 @@ subcategory: ''
 year: '2026'
 coverImage: /uploads/Next_Christmas_cover_EN_horizontal.webp
 coverOrientation: portrait
+landscapeCover: /uploads/Next_Christmas_card_landscape.webp
 gallery: []
 beforeAfter: []
 videos:

@@ -35,6 +35,9 @@ const projects = defineCollection({
 
     // Media
     coverImage: z.string(),
+    // Optional wide cover for the large landscape slots on the homepage
+    // (Selected Work N°01 and N°06). Falls back to coverImage.
+    landscapeCover: z.string().nullable().optional().transform((v) => v || undefined),
     coverOrientation: z
       .enum(['landscape', 'portrait', 'square', 'wide'])
       .default('portrait'),

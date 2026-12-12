@@ -68,6 +68,13 @@ collections_config:
           required: false
         label: Cover Image
         cascade: true
+      landscapeCover:
+        type: image
+        label: Landscape Cover
+        comment: Wide cover for the big landscape slots on the homepage (optional)
+        options:
+          disable_upload_file: false
+          disable_direct_input: false
       coverOrientation:
         type: select
         options:

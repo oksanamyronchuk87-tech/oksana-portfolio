@@ -24,7 +24,9 @@ const {
   fit = 'cover',
 } = Astro.props;
 
-const { title, coverImage, category, subcategory } = project.data;
+const { title, coverImage: baseCover, landscapeCover, category, subcategory } = project.data;
+// Landscape slots use the wide cover when the project has one.
+const coverImage = fit === 'contain' && landscapeCover ? landscapeCover : baseCover;
 const href = `/project/${project.slug}/`;
 const video = projectCardVideo(project);
 ---
