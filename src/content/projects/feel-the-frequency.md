@@ -27,6 +27,6 @@ gallery:
     title: Original Reference Photography
 videos: []
 order: 1
-featured: true
+featured: false
 published: true
 ---

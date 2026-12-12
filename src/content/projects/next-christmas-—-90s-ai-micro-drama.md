@@ -16,7 +16,7 @@ videos:
 previewStart: null
 process: []
 tools: []
-order: 3
+order: 0
 featured: true
 published: true
 ---
