@@ -11,7 +11,7 @@ beforeAfter: []
 videos:
   - sourceType: external
     file: ''
-    externalUrl: https://player.cloudinary.com/embed/?cloud_name=itg6ttpn&public_id=Next_Christmas_UA_2
+    externalUrl: https://res.cloudinary.com/itg6ttpn/video/upload/f_mp4/Next_Christmas_UA_2.mp4
     poster: ''
 previewStart: null
 process: []
